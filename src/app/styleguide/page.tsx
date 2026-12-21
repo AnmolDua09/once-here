@@ -12,6 +12,7 @@ import {
 } from "@/components/paper";
 import { Button } from "@/components/ui/Button";
 import { SelectField, TextArea, TextField } from "@/components/ui/Field";
+import { OnboardingForm } from "../onboarding/OnboardingForm";
 
 export const metadata: Metadata = {
   title: "Style guide",
@@ -105,6 +106,12 @@ export default function StyleguidePage() {
           </SelectField>
           <TextField label="Graduation year" inputMode="numeric" defaultValue="20" error="Enter a 4-digit year." />
           <TextArea label="Album description" placeholder="The night before the last exam…" />
+        </div>
+      </Section>
+
+      <Section title="Onboarding form" note="branch appears only for engineering">
+        <div className="max-w-xl bg-white p-6 shadow-paper">
+          <OnboardingForm defaults={{ fullName: "", college: "", course: "", branch: "", specialization: "", gradYear: "" }} />
         </div>
       </Section>
 

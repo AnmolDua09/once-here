@@ -106,3 +106,51 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Landing page: construction lines draw themselves, then the logo inks in. */
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ink-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes place-object {
+  from {
+    opacity: 0;
+    translate: var(--from-x, 0) var(--from-y, 0);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@utility draw-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-line 900ms ease-out forwards;
+}
+
+@utility ink-in {
+  animation: ink-in 700ms ease-out both;
+}
+
+@utility place-object {
+  animation: place-object 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
