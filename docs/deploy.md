@@ -85,3 +85,25 @@ version stays live; open the deployment in the Vercel dashboard to see the error
 - Supabase pauses free projects after a week with no activity. Opening the site wakes it, but
   the first load can take a few seconds.
 - Vercel Hobby is free for personal, non-commercial projects like this one.
+
+## Switching the Google consent screen to production
+
+Google Cloud Console → **Google Auth Platform** (or APIs & Services → OAuth consent screen).
+
+1. **Branding:**
+   - App name: `once here`
+   - User support email and developer contact: your email
+   - Application home page: `https://<your-app>.vercel.app`
+   - Privacy policy: `https://<your-app>.vercel.app/privacy`
+   - Terms of service: `https://<your-app>.vercel.app/terms`
+   - Authorized domains: `<your-app>.vercel.app`
+   - App logo: leave it empty. Uploading a logo makes Google require a brand verification
+     review, which can take days.
+2. **Data access:** only `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`.
+   These are non-sensitive scopes, so no app verification is needed.
+3. **Audience → Publish app → Confirm.** Publishing status becomes **In production**, and any
+   Google account can sign in.
+
+The privacy and terms links must load on the live site before you save, because Google
+checks them. Set `NEXT_PUBLIC_CONTACT_EMAIL` in Vercel so the pages show a real contact
+address, then redeploy.

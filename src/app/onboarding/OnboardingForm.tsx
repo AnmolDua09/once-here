@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { SelectField, TextField } from "@/components/ui/Field";
@@ -94,7 +95,12 @@ export function OnboardingForm({ defaults, years }: { defaults: Defaults; years?
         </ul>
         <label className="mt-3 flex items-start gap-2.5 text-graphite">
           <input type="checkbox" name="acceptTerms" className="mt-0.5 size-4 accent-ink" defaultChecked={false} />
-          <span>I&apos;ll only upload photos I took or have the right to share, and I&apos;ll respect friends who ask me to remove one.</span>
+          <span>
+            I agree to the{" "}
+            <Link href="/terms" target="_blank" className="text-ink underline underline-offset-2">Terms</Link> and{" "}
+            <Link href="/privacy" target="_blank" className="text-ink underline underline-offset-2">Privacy Policy</Link>. I&apos;ll only
+            upload photos I have the right to share, and respect friends who ask me to remove one.
+          </span>
         </label>
         {e.acceptTerms && <p className="mt-1 text-red-700">{e.acceptTerms}</p>}
       </div>

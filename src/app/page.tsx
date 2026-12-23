@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Handwritten, Logo, Sparkle } from "@/components/paper";
 import { CameraSketch, DrafterSketch, PencilSketch } from "@/components/paper/Sketches";
@@ -83,6 +84,11 @@ export default function Landing() {
           </ButtonLink>
         </div>
       </div>
+
+      <footer className="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-4 text-xs text-graphite/60">
+        <Link href="/privacy" className="hover:text-ink">Privacy</Link>
+        <Link href="/terms" className="hover:text-ink">Terms</Link>
+      </footer>
     </main>
   );
 }

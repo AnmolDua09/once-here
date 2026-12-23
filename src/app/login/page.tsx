@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArcDivider, Handwritten, Logo } from "@/components/paper";
 import { CameraSketch } from "@/components/paper/Sketches";
@@ -52,7 +53,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </button>
         </form>
 
-        <Handwritten as="p" className="mt-6 text-center text-xl">
+        <p className="mt-5 text-center text-xs text-graphite/60">
+          By continuing you agree to the <Link href="/terms" className="underline underline-offset-4 hover:text-ink">Terms</Link> and{" "}
+          <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">Privacy Policy</Link>.
+        </p>
+
+        <Handwritten as="p" className="mt-4 text-center text-xl">
           new here? same button ✏️
         </Handwritten>
       </div>
