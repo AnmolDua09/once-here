@@ -9,9 +9,9 @@ _Last updated: 24 Dec 2026_
 | 0. Requirements and architecture | ✅ Agreed |
 | 1. Project setup and visual design system | ✅ Done |
 | 2. Landing page, authentication, onboarding | ✅ Live at once-here.vercel.app |
-| 3. Database, storage, album management | 🟡 Deployed; album creation needs migration 0005 |
-| 4. Photo sharing, permissions, notifications | 🟡 Deployed; access rules tested, full flow not yet tried with two real accounts |
-| 5. Local face recognition proof of concept | Not started |
+| 3. Database, storage, album management | ✅ Live, confirmed with real accounts |
+| 4. Photo sharing, permissions, notifications | ✅ Live, confirmed with two real accounts |
+| 5. Local face recognition proof of concept | 🟡 Built in `face-worker/`; logic tested, accuracy not measured yet |
 | 6. Face recognition integration | Not started |
 | 7. Testing, security, deployment | 🟡 In progress: database access tests, reports, account deletion |
 
@@ -31,8 +31,8 @@ _Last updated: 24 Dec 2026_
   storage services are replaced by small stand-ins there.
 - In the browser with sample photos: selecting, filters by year/uploader/album, report menu.
 
-**Not yet tested against live Supabase:** the download itself (zip on computers, share sheet on
-phones), sending a report, and deleting an account from Settings.
+**Confirmed by the owner on the live site (24 Dec):** sign-in, albums, tagging, download and reporting.
+**Not yet tried live:** deleting an account from Settings.
 
 Reports are reviewed by hand in Supabase: Table Editor → `reports`. Nothing emails you about them.
 
@@ -149,6 +149,7 @@ storage in Phase 3). Face enrollment (Phase 6).
 | D22 | Browser does resizing and EXIF stripping; server verifies size and type | Vercel's ~4.5 MB request limit, and free CPU on the phone. |
 | D23 | Sign-in loop fix: explicit GRANTs for every table (0003) | This Supabase project doesn't auto-grant table access to signed-in users. |
 | D24 | Tagging a friend = sharing with them; no separate approval step | Agreed in D4. The tagged person can always remove themselves. |
+| D28 | Face test uses OpenCV 4.14, not 5 | OpenCV 5 needs a different YuNet file; 4.x runs the published one as it is. |
 | D26 | Database rules tested with PGlite, no Docker | Light enough for an 8 GB Mac; caught the album-creation bug. |
 | D27 | Friend requests reveal whether an email has an account | Lets friends spot typos; requires already knowing the exact email. |
 | D25 | Friend requests by exact email only | No public directory of users, since sign-up is open. |

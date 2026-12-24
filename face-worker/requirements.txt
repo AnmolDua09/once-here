@@ -1,0 +1,5 @@
+# OpenCV stays on 4.x: 5.x runs the YuNet 2023mar model differently (see opencv_zoo's YuNet README).
+opencv-python-headless==4.14.0.94
+numpy==2.4.6
+pillow==13.0.0
+pillow-heif==1.9.0

@@ -50,4 +50,7 @@ next-env.d.ts
 # Python face worker (Phase 5+)
 face-worker/.venv/
 face-worker/models/
+# Friends' face photos and results must never be committed
+face-worker/data/
+face-worker/results/
 __pycache__/
