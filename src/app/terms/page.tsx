@@ -43,7 +43,7 @@ export default function TermsPage() {
 
       <h2>Reporting a photo</h2>
       <p>
-        If a photo of you, or one that breaks these rules, has been shared, contact <ContactLine /> and it
+        If a photo of you, or one that breaks these rules, has been shared, use Report in the photo viewer or contact <ContactLine /> and it
         will be reviewed and removed if needed.
       </p>
 
@@ -61,8 +61,8 @@ export default function TermsPage() {
 
       <h2>Leaving</h2>
       <p>
-        You can stop using once here at any time. To delete your account and everything you uploaded,
-        contact <ContactLine />.
+        You can stop using once here at any time. You can delete your account and everything you
+        uploaded in Settings.
       </p>
 
       <h2>Changes to these terms</h2>

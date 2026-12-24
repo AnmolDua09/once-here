@@ -89,7 +89,7 @@ export function OnboardingForm({ defaults, years }: { defaults: Defaults; years?
       <div className="border-l-2 border-graph bg-graph/20 px-4 py-3 text-sm leading-relaxed text-graphite/80">
         <p className="font-medium text-graphite">How your photos stay private</p>
         <ul className="mt-1.5 list-disc space-y-1 pl-4">
-          <li>Signing up shows nothing to anyone. Friends see your photos only when you connect or share.</li>
+          <li>Signing up doesn&apos;t list you anywhere. Friends see your photos only when you connect or share.</li>
           <li>Location data is removed from every photo you upload.</li>
           <li>Face matching is off unless you turn it on later, and you can delete that data any time.</li>
         </ul>

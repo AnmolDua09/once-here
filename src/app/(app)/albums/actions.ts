@@ -280,3 +280,28 @@ export async function removeMeFromPhoto(photoId: string): Promise<FormState> {
   revalidatePath("/memories");
   return {};
 }
+
+/** Short-lived links for several photos at once. RLS drops any this user may not view. */
+export async function getDownloadUrls(photoIds: string[]): Promise<{ id: string; url: string }[]> {
+  await requireOnboardedProfile();
+  const ids = z.array(uuid).min(1).max(30).safeParse(photoIds);
+  if (!ids.success) return [];
+  const supabase = await createClient();
+  const { data: photos } = await supabase.from("photos").select("id, full_path").in("id", ids.data).eq("status", "ready");
+  if (!photos?.length) return [];
+  const { data: signed } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(photos.map((p) => p.full_path), FULL_URL_SECONDS);
+  const byPath = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
+  return photos.flatMap((p) => {
+    const url = byPath.get(p.full_path);
+    return url ? [{ id: p.id, url }] : [];
+  });
+}
+
+export async function reportPhoto(photoId: string, reason: string): Promise<FormState> {
+  await requireOnboardedProfile();
+  const input = z.object({ id: uuid, reason: z.enum(["remove_me", "inappropriate", "not_theirs", "other"]) }).safeParse({ id: photoId, reason });
+  if (!input.success) return { error: "Invalid request." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("report_photo", { p_photo_id: input.data.id, p_reason: input.data.reason });
+  return error ? { error: "Couldn't send the report. Please try again." } : {};
+}

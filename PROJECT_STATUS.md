@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 21 Dec 2026_
+_Last updated: 24 Dec 2026_
 
 ## Phases
 
@@ -8,12 +8,12 @@ _Last updated: 21 Dec 2026_
 |---|---|
 | 0. Requirements and architecture | ✅ Agreed |
 | 1. Project setup and visual design system | ✅ Done |
-| 2. Landing page, authentication, onboarding | ✅ Built; sign-in needs your Supabase + Google setup to test end-to-end |
-| 3. Database, storage, album management | 🟡 Built; needs your Supabase setup to test (tagging moves to Phase 4 with connections) |
-| 4. Photo sharing, permissions, notifications | 🟡 Built; run migrations 0002–0004 to test |
+| 2. Landing page, authentication, onboarding | ✅ Live at once-here.vercel.app |
+| 3. Database, storage, album management | 🟡 Deployed; album creation needs migration 0005 |
+| 4. Photo sharing, permissions, notifications | 🟡 Deployed; access rules tested, full flow not yet tried with two real accounts |
 | 5. Local face recognition proof of concept | Not started |
 | 6. Face recognition integration | Not started |
-| 7. Testing, security, deployment | Not started |
+| 7. Testing, security, deployment | 🟡 In progress: database access tests, reports, account deletion |
 
 ## Run these SQL files in Supabase (SQL Editor), in order
 
@@ -21,12 +21,26 @@ _Last updated: 21 Dec 2026_
 2. `0002_albums_photos.sql`
 3. `0003_grants.sql`: fixes the "signed in but sent back to login" loop, and backfills profiles
 4. `0004_sharing.sql`
+5. `0005_fixes_reports_deletion.sql`: **required**. Without it, creating an album fails.
+
+## Safety and downloads (added 24 Dec)
+
+**Tested:**
+- `tests/db/`: the real migrations run in an in-memory Postgres (PGlite), acting as an uploader,
+  a friend, a stranger, a banned user and a signed-out visitor. 12 tests. Supabase's own auth and
+  storage services are replaced by small stand-ins there.
+- In the browser with sample photos: selecting, filters by year/uploader/album, report menu.
+
+**Not yet tested against live Supabase:** the download itself (zip on computers, share sheet on
+phones), sending a report, and deleting an account from Settings.
+
+Reports are reviewed by hand in Supabase: Table Editor → `reports`. Nothing emails you about them.
 
 ## Phase 4: what exists
 
 **Tested:** lint, typecheck, production build. Nothing below has run against the database yet.
 
-- **Friends:** add by exact email (the reply never reveals whether an email exists), accept,
+- **Friends:** add by exact email (the reply does reveal whether that email has an account), accept,
   decline, remove, cancel. Sending a request to someone who already asked you accepts it.
 - **Tagging:** the uploader taps friends' names in the photo viewer. Tagging shares the photo
   with that friend and notifies them; untagging takes it back.
@@ -38,8 +52,7 @@ _Last updated: 21 Dec 2026_
 - **Database:** `can_view_photo` now covers owner, tagged, or friends-visible album.
   Tag/accept/notify happen inside database functions, so they're all-or-nothing.
 
-**Not built yet:** multi-select download, "that's me" access requests, reporting, delete account,
-filters on Memories of me. Planned for Phase 7.
+**Not built yet:** "that's me" requests.
 
 ## Phase 3: what exists
 
@@ -136,5 +149,7 @@ storage in Phase 3). Face enrollment (Phase 6).
 | D22 | Browser does resizing and EXIF stripping; server verifies size and type | Vercel's ~4.5 MB request limit, and free CPU on the phone. |
 | D23 | Sign-in loop fix: explicit GRANTs for every table (0003) | This Supabase project doesn't auto-grant table access to signed-in users. |
 | D24 | Tagging a friend = sharing with them; no separate approval step | Agreed in D4. The tagged person can always remove themselves. |
+| D26 | Database rules tested with PGlite, no Docker | Light enough for an 8 GB Mac; caught the album-creation bug. |
+| D27 | Friend requests reveal whether an email has an account | Lets friends spot typos; requires already knowing the exact email. |
 | D25 | Friend requests by exact email only | No public directory of users, since sign-up is open. |
 | D20 | Users can update only specific profile columns (column-level GRANT) | Stops anyone setting `is_banned` or `email` through the API with their own token. |

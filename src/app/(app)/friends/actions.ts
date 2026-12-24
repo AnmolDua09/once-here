@@ -13,7 +13,7 @@ const messages: Record<string, { text: string; ok: boolean }> = {
   already_friends: { text: "You're already friends.", ok: true },
   already_sent: { text: "You've already sent them a request.", ok: true },
   self: { text: "That's your own email 🙂", ok: false },
-  // Same message whether or not the email exists, so this can't be used to look people up.
+  // This does reveal whether an email has an account. Accepted trade-off: friends need to spot typos.
   not_found: { text: "No one with that email has finished signing up yet. Ask them to join first.", ok: false },
 };
 

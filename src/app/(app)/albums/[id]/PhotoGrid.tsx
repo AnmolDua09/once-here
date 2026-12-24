@@ -6,7 +6,10 @@ import { Polaroid } from "@/components/paper";
 import { ArcLoader } from "@/components/paper/ArcLoader";
 import type { PhotoTile } from "@/lib/albums";
 import type { Person } from "@/lib/social";
-import { deletePhoto, getFullPhotoUrl, getPhotoTags, removeMeFromPhoto, setPhotoTag } from "../actions";
+import { Button } from "@/components/ui/Button";
+import { MAX_DOWNLOAD } from "@/lib/images/download";
+import { deletePhoto, getFullPhotoUrl, getPhotoTags, removeMeFromPhoto, reportPhoto, setPhotoTag } from "../actions";
+import { SelectionBar } from "./SelectionBar";
 
 type GridProps = {
   photos: PhotoTile[];
@@ -21,14 +24,34 @@ type GridProps = {
 /** Grid of polaroids plus a full-screen viewer (arrow keys, Esc). */
 export function PhotoGrid({ photos, canManage, friends, canRemoveSelf }: GridProps) {
   const [open, setOpen] = useState<number | null>(null);
+  const [selected, setSelected] = useState<string[] | null>(null); // null = not selecting
+
+  function onTile(index: number, id: string) {
+    if (!selected) return setOpen(index);
+    if (selected.includes(id)) setSelected(selected.filter((s) => s !== id));
+    else if (selected.length < MAX_DOWNLOAD) setSelected([...selected, id]);
+  }
 
   return (
     <>
+      {selected ? (
+        <SelectionBar ids={selected} onClear={() => setSelected(null)} onDone={() => setSelected(null)} />
+      ) : (
+        <div className="mb-4 flex justify-end">
+          <Button size="sm" variant="ghost" onClick={() => setSelected([])}>Select photos</Button>
+        </div>
+      )}
       <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
         {photos.map((p, i) => (
           <li key={p.id}>
-            <button type="button" onClick={() => setOpen(i)} className="block w-full text-left" aria-label="Open photo">
-              <Polaroid id={p.id} caption={p.caption}>
+            <button
+              type="button"
+              onClick={() => onTile(i, p.id)}
+              className={`relative block w-full text-left ${selected?.includes(p.id) ? "outline-3 outline-offset-2 outline-pencil" : ""}`}
+              aria-label={selected ? "Select photo" : "Open photo"}
+              aria-pressed={selected ? selected.includes(p.id) : undefined}
+            >
+              <Polaroid id={p.id} caption={p.caption} tilted={!selected} tape={selected ? false : undefined}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL; thumbnail is already small */}
                 <img src={p.thumbUrl} alt={p.caption ?? ""} loading="lazy" decoding="async" className="size-full object-cover" />
               </Polaroid>
@@ -43,6 +66,7 @@ export function PhotoGrid({ photos, canManage, friends, canRemoveSelf }: GridPro
           canManage={canManage}
           friends={friends}
           canRemoveSelf={canRemoveSelf}
+          key={photos[open].id}
           onIndex={setOpen}
           onClose={() => setOpen(null)}
         />
@@ -124,6 +148,19 @@ function Viewer({
     });
   }
 
+  const [reporting, setReporting] = useState(false);
+  const [notice, setNotice] = useState<string>();
+
+  function report(reason: "remove_me" | "inappropriate" | "not_theirs" | "other") {
+    setError(undefined);
+    startTransition(async () => {
+      const res = await reportPhoto(photo.id, reason);
+      if (res.error) return setError(res.error);
+      setReporting(false);
+      setNotice("Reported. The person who runs once here will review it. The uploader isn't told who reported.");
+    });
+  }
+
   const src = full?.id === photo.id ? full.url : null;
 
   return (
@@ -141,6 +178,11 @@ function Viewer({
               Remove me
             </button>
           )}
+          {!canManage && (
+            <button onClick={() => setReporting((r) => !r)} aria-expanded={reporting} className="rounded-[3px] px-3 py-2 hover:bg-white/10">
+              Report
+            </button>
+          )}
           {canManage && (
             <button onClick={remove} disabled={busy} className="rounded-[3px] px-3 py-2 text-orange-300 hover:bg-white/10 disabled:opacity-50">
               {busy ? "Deleting…" : "Delete"}
@@ -152,6 +194,23 @@ function Viewer({
         </div>
       </div>
       {error && <p className="px-4 text-sm text-orange-300">{error}</p>}
+      {notice && <p role="status" className="px-4 text-sm text-paper/80">{notice}</p>}
+      {reporting && (
+        <div className="flex flex-wrap gap-2 px-3 pb-2">
+          {(
+            [
+              ["remove_me", "I want this photo of me taken down"],
+              ["inappropriate", "It's inappropriate"],
+              ["not_theirs", "It's not theirs to share"],
+              ["other", "Something else"],
+            ] as const
+          ).map(([reason, text]) => (
+            <button key={reason} onClick={() => report(reason)} disabled={busy} className="rounded-[3px] border border-white/30 px-3 py-2 text-sm hover:border-white disabled:opacity-50">
+              {text}
+            </button>
+          ))}
+        </div>
+      )}
       {canManage && friends && <TagBar photoId={photo.id} friends={friends} />}
       <div className="relative flex min-h-0 flex-1 items-center justify-center p-2 sm:p-6">
         {/* eslint-disable-next-line @next/next/no-img-element -- show the thumbnail instantly, swap to full size when its URL arrives */}

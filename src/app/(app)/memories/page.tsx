@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HandArrow, Handwritten } from "@/components/paper";
 import { listMemoriesOfMe } from "@/lib/social";
-import { PhotoGrid } from "../albums/[id]/PhotoGrid";
+import { MemoriesView } from "./MemoriesView";
 
 export const metadata: Metadata = { title: "Memories of me" };
 
@@ -21,7 +21,7 @@ export default async function MemoriesPage() {
             <HandArrow className="mt-3 w-24 rotate-12" />
           </div>
         ) : (
-          <PhotoGrid photos={photos} canManage={false} canRemoveSelf />
+          <MemoriesView photos={photos} />
         )}
       </div>
     </main>

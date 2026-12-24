@@ -36,8 +36,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               <Link href="/friends" className="block px-3 py-2 hover:bg-graph/30">
                 Friends
               </Link>
-              <Link href="/onboarding" className="block px-3 py-2 hover:bg-graph/30">
-                Edit profile
+              <Link href="/settings" className="block px-3 py-2 hover:bg-graph/30">
+                Settings
               </Link>
               <form action={signOut}>
                 <button className="w-full px-3 py-2 text-left hover:bg-graph/30">Sign out</button>

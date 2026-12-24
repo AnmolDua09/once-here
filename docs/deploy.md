@@ -4,7 +4,7 @@ About 10 minutes, free. Vercel builds the app from GitHub, so every `git push` r
 
 ## Before you start
 
-- All four SQL migrations (`0001`–`0004`) have been run in Supabase.
+- All five SQL migrations (`0001`–`0005`) have been run in Supabase.
 - Signing in works on `http://localhost:3000`.
 - The code is committed and pushed to `https://github.com/AnmolDua09/once-here`.
 

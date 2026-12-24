@@ -27,7 +27,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Activity in the app:</strong> friend requests, who is tagged in which photo,
-          notifications, and a record of when you agreed to these terms.
+          notifications, photo reports, and a record of when you agreed to these terms.
         </li>
       </ul>
 
@@ -43,7 +43,10 @@ export default function PrivacyPage() {
 
       <h2>Who can see what</h2>
       <ul>
-        <li>Signing up shows nothing about you to anyone.</li>
+        <li>
+          Signing up doesn&apos;t list you anywhere. Someone who already knows your email can send you a friend
+          request, and will then see your name, picture and college.
+        </li>
         <li>Your profile (name, picture, college) is visible only to your friends and to people you have a pending friend request with.</li>
         <li>An album you set to &quot;Only me&quot; is visible only to you, except photos in which you tag a friend: that friend can see those photos.</li>
         <li>An album you set to &quot;All my friends&quot; is visible to everyone you&apos;ve accepted as a friend.</li>
@@ -72,13 +75,14 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <p>
         Your data stays until you delete it. Deleting a photo or album removes the files and their
-        records. Removing yourself from a photo takes it out of your memories. To delete your whole
-        account and everything you uploaded, contact <ContactLine /> and it will be done within 7 days.
+        records. Removing yourself from a photo takes it out of your memories. You can delete your
+        whole account and everything you uploaded at any time in Settings.
       </p>
 
       <h2>Your choices</h2>
       <ul>
-        <li>Edit your profile at any time.</li>
+        <li>Edit your profile, or delete your account, in Settings.</li>
+        <li>Report a photo from the photo viewer. The uploader isn&apos;t told who reported it.</li>
         <li>Delete any photo or album you uploaded.</li>
         <li>Remove yourself from any photo someone tagged you in.</li>
         <li>Unfriend anyone, which stops them seeing your friends-only albums.</li>

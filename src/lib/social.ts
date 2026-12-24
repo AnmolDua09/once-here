@@ -100,18 +100,20 @@ export async function listNotifications(): Promise<NotificationItem[]> {
   }));
 }
 
+export type MemoryTile = PhotoTile & { year: string; uploader: string | null; album: string | null };
+
 /** Photos other people uploaded in which I'm tagged. */
-export async function listMemoriesOfMe(): Promise<PhotoTile[]> {
+export async function listMemoriesOfMe(): Promise<MemoryTile[]> {
   const { supabase, userId } = await me();
   if (!userId) return [];
   const { data } = await supabase
     .from("photo_tags")
-    .select("created_at, photo:photos!inner(id, owner_id, thumb_path, width, height, caption, status, owner:profiles!photos_owner_id_fkey(full_name))")
+    .select("created_at, photo:photos!inner(id, owner_id, thumb_path, width, height, caption, status, created_at, owner:profiles!photos_owner_id_fkey(full_name), album:albums!photos_album_id_fkey(title, event_date))")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(300);
   const rows = ((data ?? []) as unknown as Array<{
-    photo: { id: string; owner_id: string; thumb_path: string; width: number; height: number; caption: string | null; status: string; owner: { full_name: string | null } | null };
+    photo: { id: string; owner_id: string; thumb_path: string; width: number; height: number; caption: string | null; status: string; created_at: string; owner: { full_name: string | null } | null; album: { title: string; event_date: string | null } | null };
   }>).filter((r) => r.photo.status === "ready" && r.photo.owner_id !== userId);
 
   const paths = rows.map((r) => r.photo.thumb_path);
@@ -124,6 +126,11 @@ export async function listMemoriesOfMe(): Promise<PhotoTile[]> {
     const thumbUrl = urls.get(r.photo.thumb_path);
     if (!thumbUrl) return [];
     const by = r.photo.owner?.full_name?.split(" ")[0];
-    return [{ id: r.photo.id, thumbUrl, width: r.photo.width, height: r.photo.height, caption: r.photo.caption ?? (by ? `from ${by}` : null) }];
+    return [{ id: r.photo.id, thumbUrl, width: r.photo.width, height: r.photo.height, caption: r.photo.caption ?? (by ? `from ${by}` : null),
+      // The album is null when it's private: being tagged shares the photo, not the album.
+      year: (r.photo.album?.event_date ?? r.photo.created_at).slice(0, 4),
+      uploader: r.photo.owner?.full_name ?? null,
+      album: r.photo.album?.title ?? null,
+    }];
   });
 }
